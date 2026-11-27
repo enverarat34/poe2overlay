@@ -45,8 +45,9 @@ impl Default for Hotkeys {
 
 impl Hotkeys {
     /// (shortcut, action) pairs. Err names the first entry that does not parse or is taken twice.
-    fn parse(&self) -> Result<Vec<(Shortcut, &'static str)>, String> {
+    fn parse(&self, lang: &str) -> Result<Vec<(Shortcut, &'static str)>, String> {
         let mut out: Vec<(Shortcut, &'static str)> = Vec::new();
+        let invalid = match lang { "tr" => "geçerli bir kısayol değil", "en" => "is not a valid hotkey", _ => "ist kein gültiger Hotkey" };
         for (action, s) in [
             ("next", &self.next),
             ("prev", &self.prev),
@@ -58,9 +59,10 @@ impl Hotkeys {
             if s.is_empty() {
                 continue;
             }
-            let sc: Shortcut = s.parse().map_err(|_| format!("{action}: \"{s}\" ist kein gültiger Hotkey"))?;
+            let sc: Shortcut = s.parse().map_err(|_| format!("{action}: \"{s}\" {invalid}"))?;
             if let Some((_, other)) = out.iter().find(|(o, _)| *o == sc) {
-                return Err(format!("{action}: \"{s}\" ist schon {other} zugewiesen"));
+                let duplicate = match lang { "tr" => format!("zaten {other} eylemine atanmış"), "en" => format!("is already assigned to {other}"), _ => format!("ist schon {other} zugewiesen") };
+                return Err(format!("{action}: \"{s}\" {duplicate}"));
             }
             out.push((sc, action));
         }
@@ -213,6 +215,7 @@ impl App {
 
     /// Swap in a new guide if it parses and differs. Tells the pages to reload it.
     fn set_guide(&self, app: &AppHandle, json: String) -> bool {
+        let json = merge_guide_translations(&json, include_str!("../ui/guide.json"));
         if self.guide.read().unwrap().1 == json {
             return true;
         }
@@ -225,7 +228,8 @@ impl App {
 
     /// Registers the saved hotkeys. Err lists the ones Windows refused (taken by another app).
     fn register_hotkeys(&self, app: &AppHandle) -> Result<(), String> {
-        let bindings = self.snap.lock().unwrap().saved.hotkeys.parse()?;
+        let (hotkeys, lang) = { let snap = self.snap.lock().unwrap(); (snap.saved.hotkeys.clone(), snap.saved.lang.clone()) };
+        let bindings = hotkeys.parse(&lang)?;
         let gs = app.global_shortcut();
         let _ = gs.unregister_all();
         let failed: Vec<_> = bindings.iter().filter(|(s, _)| gs.register(*s).is_err()).copied().collect();
@@ -245,8 +249,16 @@ impl App {
     }
 
     fn report_failed(&self, app: &AppHandle) -> Result<(), String> {
-        let names: Vec<&str> = self.failed.lock().unwrap().iter().map(|(_, a)| *a).collect();
-        let err = (!names.is_empty()).then(|| format!("Hotkey von einer anderen App belegt: {}", names.join(", ")));
+        let lang = self.snap.lock().unwrap().saved.lang.clone();
+        let failed = self.failed.lock().unwrap();
+        let names: Vec<&str> = failed.iter().map(|(_, action)| match (lang.as_str(), *action) {
+            ("tr", "next") => "sonraki adım", ("tr", "prev") => "önceki adım", ("tr", "mini") => "mini modu", ("tr", "hide") => "rehber aç/kapat", ("tr", "settings") => "ayarlar", ("tr", "regex") => "regex listesi",
+            ("en", "next") => "next step", ("en", "prev") => "previous step", ("en", "mini") => "mini mode", ("en", "hide") => "guide on/off", ("en", "settings") => "settings", ("en", "regex") => "regex list",
+            (_, "next") => "Nächster Schritt", (_, "prev") => "Vorheriger Schritt", (_, "mini") => "Mini-Modus", (_, "hide") => "Guide an/aus", (_, "settings") => "Einstellungen", _ => "Regex-Liste",
+        }).collect();
+        let prefix = match lang.as_str() { "tr" => "Başka bir uygulama şu kısayolları kullanıyor", "en" => "These hotkeys are used by another app", _ => "Hotkey von einer anderen App belegt" };
+        let err = (!names.is_empty()).then(|| format!("{prefix}: {}", names.join(", ")));
+        drop(failed);
         self.update(app, |s, _| s.hotkey_error = err.clone());
         err.map_or(Ok(()), Err)
     }
@@ -295,6 +307,39 @@ fn hide_window(app: &AppHandle, label: &str) {
     }
 }
 
+/// Keeps bundled local translations when the campaign route is refreshed.
+fn merge_guide_translations(remote: &str, bundled: &str) -> String {
+    use serde_json::Value;
+    fn merge(remote: &mut Value, local: &Value) {
+        match (remote, local) {
+            (Value::Object(r), Value::Object(l)) => {
+                if l.get("tr").and_then(Value::as_str).is_some() && r.get("en").and_then(Value::as_str).is_some() {
+                    r.insert("tr".into(), l["tr"].clone());
+                }
+                for (key, local_value) in l {
+                    if key != "tr" { if let Some(remote_value) = r.get_mut(key) { merge(remote_value, local_value); } }
+                }
+            }
+            (Value::Array(r), Value::Array(l)) => {
+                for (index, local_value) in l.iter().enumerate() {
+                    let target = if let Some(zone) = local_value.get("zone").and_then(Value::as_str) {
+                        let en = local_value.pointer("/text/en").and_then(Value::as_str);
+                        r.iter_mut().find(|item| item.get("zone").and_then(Value::as_str) == Some(zone) && item.pointer("/text/en").and_then(Value::as_str) == en)
+                    } else if let Some(id) = local_value.get("id") {
+                        r.iter_mut().find(|item| item.get("id") == Some(id))
+                    } else { r.get_mut(index) };
+                    if let Some(remote_value) = target { merge(remote_value, local_value); }
+                }
+            }
+            _ => {}
+        }
+    }
+    let Ok(mut remote_value) = serde_json::from_str::<Value>(remote) else { return remote.to_string() };
+    let Ok(local_value) = serde_json::from_str::<Value>(bundled) else { return remote.to_string() };
+    merge(&mut remote_value, &local_value);
+    serde_json::to_string(&remote_value).unwrap_or_else(|_| remote.to_string())
+}
+
 /// Fetches the current route in the background; keeps a copy for offline starts.
 fn refresh_guide(app: AppHandle) {
     std::thread::spawn(move || {
@@ -316,6 +361,11 @@ fn snapshot(app: State<App>) -> Snapshot {
 #[tauri::command]
 fn guide(app: State<App>) -> String {
     app.guide.read().unwrap().1.clone()
+}
+
+#[tauri::command]
+fn league_rewards() -> String {
+    include_str!("../ui/league_rewards.json").to_string()
 }
 
 #[tauri::command]
@@ -369,7 +419,7 @@ fn drag(window: tauri::WebviewWindow, handle: AppHandle, app: State<App>, phase:
 /// Saves the settings window. Bad hotkeys are rejected and nothing changes.
 #[tauri::command]
 fn save_settings(handle: AppHandle, app: State<App>, settings: Settings) -> Result<(), String> {
-    settings.hotkeys.parse()?;
+    settings.hotkeys.parse(&settings.lang)?;
     app.update(&handle, |s, _| {
         s.saved.lang = settings.lang;
         s.saved.route = settings.route;
@@ -424,6 +474,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             guide,
+            league_rewards,
             step,
             toggle_mini,
             guide_off,
@@ -449,10 +500,12 @@ fn main() {
             std::fs::create_dir_all(&dir)?;
             let saved: Saved = std::fs::read_to_string(dir.join("state.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
             // Last fetched route if there is one, else the one built in.
+            let bundled = include_str!("../ui/guide.json");
             let json = std::fs::read_to_string(dir.join("guide.json"))
                 .ok()
                 .filter(|j| guide::Guide::parse(j).is_ok())
-                .unwrap_or_else(|| include_str!("../ui/guide.json").to_string());
+                .map(|j| merge_guide_translations(&j, bundled))
+                .unwrap_or_else(|| bundled.to_string());
             let pinned = saved.client_log.clone().filter(|p| p.is_file());
             let shared = Arc::new(Mutex::new(Shared {
                 panel: Panel { x: saved.x as i32, y: saved.y as i32, ..Default::default() },
@@ -493,9 +546,15 @@ fn main() {
             log::spawn_tail(move || sh.lock().unwrap().log.clone(), move |e| h.state::<App>().on_log(&h, e));
             game::spawn_tracker(tauri_app.get_webview_window("overlay").unwrap(), tauri_app.get_webview_window("regex").unwrap(), shared);
 
-            let settings = MenuItem::with_id(tauri_app, "settings", "Einstellungen", true, None::<&str>)?;
-            let reset = MenuItem::with_id(tauri_app, "reset", "Guide auf Anfang setzen", true, None::<&str>)?;
-            let quit = MenuItem::with_id(tauri_app, "quit", "Beenden", true, None::<&str>)?;
+            let lang = handle.state::<App>().snap.lock().unwrap().saved.lang.clone();
+            let (settings_label, reset_label, quit_label) = match lang.as_str() {
+                "tr" => ("Ayarlar", "Rehberi başa al", "Çıkış"),
+                "en" => ("Settings", "Reset guide", "Quit"),
+                _ => ("Einstellungen", "Guide auf Anfang setzen", "Beenden"),
+            };
+            let settings = MenuItem::with_id(tauri_app, "settings", settings_label, true, None::<&str>)?;
+            let reset = MenuItem::with_id(tauri_app, "reset", reset_label, true, None::<&str>)?;
+            let quit = MenuItem::with_id(tauri_app, "quit", quit_label, true, None::<&str>)?;
             TrayIconBuilder::new()
                 .icon(tauri_app.default_window_icon().unwrap().clone())
                 .tooltip("PoE2 Overlay")
@@ -516,6 +575,22 @@ fn main() {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn bundled_league_rewards_are_valid() {
+        let data: serde_json::Value = serde_json::from_str(include_str!("../ui/league_rewards.json")).unwrap();
+        assert!(data["zones"].as_array().unwrap().len() >= 70);
+    }
+
+    #[test]
+    fn remote_guide_keeps_local_turkish_translations() {
+        let remote = r#"{"acts":[{"id":"act1","title":{"en":"Act 1"}}],"steps":[{"zone":"The Riverbank","tags":["must"],"text":{"en":"Kill the boss","de":"Boss töten"}}]}"#;
+        let bundled = r#"{"acts":[{"id":"act1","title":{"en":"Act 1","tr":"1. Perde"}}],"steps":[{"zone":"The Riverbank","tags":["must"],"text":{"en":"Kill the boss","de":"Boss töten","tr":"Patronu öldür"}}]}"#;
+        let merged: serde_json::Value = serde_json::from_str(&super::merge_guide_translations(remote, bundled)).unwrap();
+        assert_eq!(merged.pointer("/acts/0/title/tr").and_then(serde_json::Value::as_str), Some("1. Perde"));
+        assert_eq!(merged.pointer("/steps/0/text/tr").and_then(serde_json::Value::as_str), Some("Patronu öldür"));
+        assert_eq!(merged.pointer("/steps/0/text/en").and_then(serde_json::Value::as_str), Some("Kill the boss"));
+    }
+
+    #[test]
     fn existing_state_file_still_loads() {
         let s: super::Saved = serde_json::from_str(r#"{"step":8,"lang":"de","x":2646.0,"y":851.0,"mini":false,"client_log":null}"#).unwrap();
         assert_eq!((s.step, s.x as i32, s.route.as_str()), (8, 2646, "all"));
@@ -524,10 +599,11 @@ mod tests {
     #[test]
     fn hotkeys_parse_and_reject_duplicates() {
         let mut h = super::Hotkeys::default();
-        assert_eq!(h.parse().unwrap().len(), 6);
+        assert_eq!(h.parse("de").unwrap().len(), 6);
         h.regex = h.next.clone();
-        assert!(h.parse().unwrap_err().contains("schon next"));
+        assert!(h.parse("de").unwrap_err().contains("schon next"));
+        assert!(h.parse("tr").unwrap_err().contains("zaten"));
         h.regex = "Ctrl+Nonsense".into();
-        assert!(h.parse().is_err());
+        assert!(h.parse("de").is_err());
     }
 }

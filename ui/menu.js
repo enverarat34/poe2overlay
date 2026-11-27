@@ -7,13 +7,14 @@ const form = $("settings");
 const view = window.__TAURI__.window.getCurrentWindow().label === "regex" ? "regex" : "settings";
 let state, capturing = null;
 
-const L = (de, en) => (state?.lang === "en" ? en : de);
+const L = (de, en, tr = de) => ({ de, en, tr }[state?.lang] || de);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // "Ctrl+Alt+KeyR" -> "Ctrl+Alt+R"
 const pretty = (k) => k.replace(/Key([A-Z])/g, "$1").replace(/Digit(\d)/g, "$1").replace("ArrowRight", "→").replace("ArrowLeft", "←").replace("ArrowUp", "↑").replace("ArrowDown", "↓");
 
 function translate() {
-  document.querySelectorAll("[data-de]").forEach((el) => (el.textContent = L(el.dataset.de, el.dataset.en)));
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-de]").forEach((el) => (el.textContent = el.dataset[state.lang] || el.dataset.de));
 }
 
 const LOOK = ["full_size", "mini_size", "opacity"];
@@ -32,7 +33,7 @@ LOOK.forEach((k) =>
 function regexRow(r = { name: "", value: "" }) {
   const row = document.createElement("div");
   row.className = "row";
-  row.innerHTML = `<input type="text" class="name" placeholder="${L("Name", "Name")}"><input type="text" class="value" placeholder="Regex"><button type="button">&#10005;</button>`;
+  row.innerHTML = `<input type="text" class="name" placeholder="${L("Name", "Name", "Ad")}"><input type="text" class="value" placeholder="Regex"><button type="button">&#10005;</button>`;
   row.querySelector(".name").value = r.name;
   row.querySelector(".value").value = r.value;
   row.querySelector("button").onclick = () => row.remove();
@@ -52,8 +53,8 @@ async function showSettings() {
   $("rows").innerHTML = "";
   state.regexes.forEach(regexRow);
   const meta = JSON.parse(await invoke("guide")).meta;
-  $("guideinfo").textContent = L(`Route von poe2speedrun.malura.de, Patch ${meta.patch}, Stand ${meta.updated}.`, `Route from poe2speedrun.malura.de, patch ${meta.patch}, updated ${meta.updated}.`);
-  $("logpath").textContent = state.log_path ? `Client.txt: ${state.log_path}` : L("Client.txt nicht gefunden.", "Client.txt not found.");
+  $("guideinfo").textContent = L(`Route von poe2speedrun.malura.de, Patch ${meta.patch}, Stand ${meta.updated}.`, `Route from poe2speedrun.malura.de, patch ${meta.patch}, updated ${meta.updated}.`, `poe2speedrun.malura.de rotası, ${meta.patch} yaması, güncelleme ${meta.updated}.`);
+  $("logpath").textContent = state.log_path ? `Client.txt: ${state.log_path}` : L("Client.txt nicht gefunden.", "Client.txt not found.", "Client.txt bulunamadı.");
   $("error").textContent = state.hotkey_error || "";
 }
 
@@ -63,7 +64,7 @@ function showRegex() {
     .map((r, i) => `<button type="button" class="pick" data-i="${i}"><span class="n">${i < 9 ? i + 1 : ""}</span><b>${esc(r.name || "Regex")}</b><code>${esc(r.value)}</code></button>`)
     .join("");
   $("empty").hidden = list.length > 0;
-  $("empty").textContent = L(`Noch keine Regexe. In den Einstellungen (${pretty(state.hotkeys.settings)}) anlegen.`, `No regexes yet. Add some in the settings (${pretty(state.hotkeys.settings)}).`);
+  $("empty").textContent = L(`Noch keine Regexe. In den Einstellungen (${pretty(state.hotkeys.settings)}) anlegen.`, `No regexes yet. Add some in the settings (${pretty(state.hotkeys.settings)}).`, `Henüz regex yok. Ayarlardan ekleyin (${pretty(state.hotkeys.settings)}).`);
 }
 
 async function copy(i) {
@@ -78,7 +79,7 @@ async function open(v) {
   capturing = null;
   state = await invoke("snapshot");
   translate();
-  $("title").textContent = v === "settings" ? L("Einstellungen", "Settings") : L("Regex kopieren", "Copy regex");
+  $("title").textContent = v === "settings" ? L("Einstellungen", "Settings", "Ayarlar") : L("Regex kopieren", "Copy regex", "Regex kopyala");
   form.hidden = v !== "settings";
   $("regex").hidden = v !== "regex";
   if (v === "settings") await showSettings();
@@ -96,7 +97,7 @@ document.querySelectorAll(".hk").forEach((b) =>
     capturing?.classList.remove("capturing");
     capturing = b;
     b.classList.add("capturing");
-    b.textContent = L("Tasten drücken ...", "Press keys ...");
+    b.textContent = L("Tasten drücken ...", "Press keys ...", "Tuşlara basın ...");
   })
 );
 

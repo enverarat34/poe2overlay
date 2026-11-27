@@ -1,0 +1,523 @@
+{
+  "source": "https://mobalytics.gg/poe-2/guides/league-mechanic-campaign-reward-cheat-sheet",
+  "updated": "2026-11-25",
+  "zones": [
+    {
+      "zone": "Clearfell",
+      "rewards": [
+        "Orb of Transmutation"
+      ]
+    },
+    {
+      "zone": "Mud Burrow",
+      "rewards": [
+        "Orb of Augmentation"
+      ]
+    },
+    {
+      "zone": "Grelwood",
+      "rewards": [
+        "Orb of Transmutation"
+      ]
+    },
+    {
+      "zone": "The Red Vale",
+      "rewards": [
+        "Uncut Skill Gem (Level 2)"
+      ]
+    },
+    {
+      "zone": "The Grim Tangle",
+      "rewards": [
+        "Uncut Skill Gem (Level 3)"
+      ]
+    },
+    {
+      "zone": "Cemetery of the Eternals",
+      "rewards": [
+        "Regal Orb"
+      ]
+    },
+    {
+      "zone": "Tomb of the Consort",
+      "rewards": [
+        "Amulet"
+      ]
+    },
+    {
+      "zone": "Mausoleum of the Praetor",
+      "rewards": [
+        "Lesser Rune"
+      ]
+    },
+    {
+      "zone": "Hunting Grounds",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Ogham Farmlands",
+      "rewards": [
+        "Uncut Skill Gem (Level 4)"
+      ]
+    },
+    {
+      "zone": "Freythorn",
+      "rewards": [
+        "Uncut Support Gem"
+      ]
+    },
+    {
+      "zone": "Ogham Village",
+      "rewards": [
+        "Artificer's Orb"
+      ]
+    },
+    {
+      "zone": "The Manor Ramparts",
+      "rewards": [
+        "Uncut Skill Gem (Level 5)"
+      ]
+    },
+    {
+      "zone": "Ogham Manor",
+      "rewards": [
+        "Orb of Alchemy"
+      ]
+    },
+    {
+      "zone": "Vastiri Outskirts",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Mawdun Quarry",
+      "rewards": [
+        "Uncut Spirit Gem (Level 5)"
+      ]
+    },
+    {
+      "zone": "Mawdun Mine",
+      "rewards": [
+        "Uncut Support Gem (Level 2)"
+      ]
+    },
+    {
+      "zone": "Traitor's Passage",
+      "rewards": [
+        "Artificer's Orb"
+      ]
+    },
+    {
+      "zone": "The Halani Gates",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Keth",
+      "rewards": [
+        "Gemcutter's Prism"
+      ]
+    },
+    {
+      "zone": "The Lost City",
+      "rewards": [
+        "Orb of Alchemy"
+      ]
+    },
+    {
+      "zone": "Buried Shrines",
+      "rewards": [
+        "Lesser Jeweller's Orb"
+      ]
+    },
+    {
+      "zone": "Mastodon Badlands",
+      "rewards": [
+        "Regal Orb"
+      ]
+    },
+    {
+      "zone": "The Bone Pits",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Valley of the Titans",
+      "rewards": [
+        "Unique"
+      ]
+    },
+    {
+      "zone": "Titan Grotto",
+      "rewards": [
+        "Chance Shard"
+      ]
+    },
+    {
+      "zone": "Deshar",
+      "rewards": [
+        "Lesser Rune"
+      ]
+    },
+    {
+      "zone": "Spires of Deshar",
+      "rewards": [
+        "Gemcutter's Prism"
+      ]
+    },
+    {
+      "zone": "Sandswept Marsh",
+      "rewards": [
+        "Uncut Support Gem (Level 3)"
+      ]
+    },
+    {
+      "zone": "Jungle Ruins",
+      "rewards": [
+        "Orb of Alchemy"
+      ]
+    },
+    {
+      "zone": "The Venom Crypts",
+      "rewards": [
+        "Magic Ring"
+      ]
+    },
+    {
+      "zone": "Infested Barrens",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "The Azak Bog",
+      "rewards": [
+        "Rune"
+      ]
+    },
+    {
+      "zone": "Chimereal Wetlands",
+      "rewards": [
+        "Uncut Skill Gem (Level 9)"
+      ]
+    },
+    {
+      "zone": "Jiquani's Machinarium",
+      "rewards": [
+        "Artificer's Orb"
+      ]
+    },
+    {
+      "zone": "Jiquani's Sanctum",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "The Matlan Waterways",
+      "rewards": [
+        "Uncut Spirit Gem (Level 10)"
+      ]
+    },
+    {
+      "zone": "The Drowned City",
+      "rewards": [
+        "Uncut Support Gem (Level 3)"
+      ]
+    },
+    {
+      "zone": "The Molten Vault",
+      "rewards": [
+        "Unique"
+      ]
+    },
+    {
+      "zone": "Apex of Filth",
+      "rewards": [
+        "Vaal Orb"
+      ]
+    },
+    {
+      "zone": "Temple of Kopec",
+      "rewards": [
+        "Uncut Spirit Gem (Level 11)"
+      ]
+    },
+    {
+      "zone": "Utzaal",
+      "rewards": [
+        "Random Jewel (chance for time-lost)"
+      ]
+    },
+    {
+      "zone": "Aggorat",
+      "rewards": [
+        "Uncut Skill Gem (Level 11)"
+      ]
+    },
+    {
+      "zone": "The Black Chambers",
+      "rewards": [
+        "Vaal Orb"
+      ]
+    },
+    {
+      "zone": "Kedge Bay",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Journey's End",
+      "rewards": [
+        "Orb of Alchemy"
+      ]
+    },
+    {
+      "zone": "Isle of Kin",
+      "rewards": [
+        "Gemcutter's Prism"
+      ]
+    },
+    {
+      "zone": "Volcanic Warrens",
+      "rewards": [
+        "Uncut Support Gem (Level 4)"
+      ]
+    },
+    {
+      "zone": "Whakapanu Island",
+      "rewards": [
+        "Artificer's Orb"
+      ]
+    },
+    {
+      "zone": "Singing Caverns",
+      "rewards": [
+        "Magic Charm"
+      ]
+    },
+    {
+      "zone": "Abandoned Prison",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Solitary Confinement",
+      "rewards": [
+        "Rune"
+      ]
+    },
+    {
+      "zone": "Shrike Island",
+      "rewards": [
+        "Uncut Support Gem (Level 4)"
+      ]
+    },
+    {
+      "zone": "Eye of Hinekora",
+      "rewards": [
+        "Chaos Orb"
+      ]
+    },
+    {
+      "zone": "Arastas",
+      "rewards": [
+        "Uncut Skill Gem (Level 12)"
+      ]
+    },
+    {
+      "zone": "The Excavation",
+      "rewards": [
+        "Rare Amulet"
+      ]
+    },
+    {
+      "zone": "Ngakanu",
+      "rewards": [
+        "Greater Jeweller's Orb"
+      ]
+    },
+    {
+      "zone": "Heart of the Tribe",
+      "rewards": [
+        "Uncut Spirit Gem (Level 12)"
+      ]
+    },
+    {
+      "zone": "Scorched Farmlands",
+      "rewards": [
+        "Uncut Support Gem (Level 4)"
+      ]
+    },
+    {
+      "zone": "Stones of Serle",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "The Blackwood",
+      "rewards": [
+        "Greater Orb of Transmutation"
+      ]
+    },
+    {
+      "zone": "Holten",
+      "rewards": [
+        "Greater Rune"
+      ]
+    },
+    {
+      "zone": "Wolvenhold",
+      "rewards": [
+        "Greater Orb of Augmentation"
+      ]
+    },
+    {
+      "zone": "Holten Estate",
+      "rewards": [
+        "Artificer's Orb"
+      ]
+    },
+    {
+      "zone": "The Khari Crossing",
+      "rewards": [
+        "Gemcutter's Prism"
+      ]
+    },
+    {
+      "zone": "Pools of Khatal",
+      "rewards": [
+        "Orb of Alchemy"
+      ]
+    },
+    {
+      "zone": "Sel Khari Sanctuary",
+      "rewards": [
+        "Orb of Chance"
+      ]
+    },
+    {
+      "zone": "The Galai Gates",
+      "rewards": [
+        "Greater Orb of Augmentation"
+      ]
+    },
+    {
+      "zone": "Qimah",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "Qimah Reservoir",
+      "rewards": [
+        "Greater Orb of Transmutation"
+      ]
+    },
+    {
+      "zone": "Ashen Forest",
+      "rewards": [
+        "Rare Belt?"
+      ]
+    },
+    {
+      "zone": "Kriar Village",
+      "rewards": [
+        "Greater Rune"
+      ]
+    },
+    {
+      "zone": "Glacial Tarn",
+      "rewards": [
+        "Greater Orb of Augmentation"
+      ]
+    },
+    {
+      "zone": "Howling Caves",
+      "rewards": [
+        "Chaos Orb"
+      ]
+    },
+    {
+      "zone": "Kriar Peaks",
+      "rewards": [
+        "Greater Orb of Transmutation"
+      ]
+    },
+    {
+      "zone": "Etched Ravine",
+      "rewards": [
+        "Exalted Orb"
+      ]
+    },
+    {
+      "zone": "The Cuachic Vault",
+      "rewards": [
+        "Vaal Orb?"
+      ]
+    }
+  ],
+  "overviews": [
+    {
+      "zone": "The Grelwood",
+      "events": [
+        {
+          "name": "Witch Hut",
+          "optional": true,
+          "rewards": [
+            {
+              "icon": "flask",
+              "count": 2,
+              "label": "Flask"
+            },
+            {
+              "icon": "support",
+              "label": "Support Gem"
+            }
+          ]
+        },
+        {
+          "name": "The Grim Tangle",
+          "rewards": [
+            {
+              "icon": "waypoint",
+              "label": "Waypoint"
+            }
+          ]
+        },
+        {
+          "name": "Gerung, the Brambleghast",
+          "optional": true,
+          "rewards": [
+            {
+              "icon": "skill",
+              "label": "Level 2 Skill Gem"
+            }
+          ]
+        },
+        {
+          "name": "The Red Vale",
+          "main": true,
+          "rewards": [
+            {
+              "icon": "waypoint",
+              "label": "Waypoint"
+            },
+            {
+              "icon": "skill",
+              "label": "Uncut Skill Gem (Level 2)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
